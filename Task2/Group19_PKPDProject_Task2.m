@@ -76,13 +76,11 @@ dailyIncrement = (dose/10)/p.Vol_b;  % blood antibody increase per dose, pM
 
 p.AbEx = 1; % set to 0 for no antibody transport; set to 1 for regular transport
 
-endtime = 60*24*21; 
-
 f2 = figure('Units','centimeters','Position',[1 1 20 23],'Color','w');
 columnTitles = {'C. No antibody extravasation', 'D. With antibody extravasation'};
 for abex = [0 1]
     p.AbEx = abex;
-    yStart = y0ss;                       % fresh undosed baseline for each scenario
+    yStart = y0ss;                       % undosed baseline for each scenario
     T2 = 0;                              % minutes since first injection
     Y2 = yStart.';                       % record the state just before dosing
 
@@ -107,7 +105,7 @@ for abex = [0 1]
     % VISUALIZATION
     
     % figure('visible',on); % only show figures if flag is 'on'
-    % reproduce figure 2A, 2B
+    % reproduce figure 1C, 1D
     ax1a = subplot(3,2,1+abex);
     hold on;
     plot(ax1a, T_day,Y2(:,n.VEGF_b),'k--','linewidth',3)
@@ -120,7 +118,7 @@ for abex = [0 1]
     hold off;
     
     if abex == 0
-        % Add a zoomed view of the blood curve inside Figure 1A
+        % Add a zoomed view of the blood curve inside Figure 1C
         pos = ax1a.Position;   % [left bottom width height] of the top-left panel
         insetPos = [pos(1) + 0.45*pos(3), pos(2) + 0.26*pos(4), 0.48*pos(3), 0.34*pos(4)];
         axZoom = axes('Parent', f2, 'Units', 'normalized', 'Position', insetPos);
@@ -128,8 +126,8 @@ for abex = [0 1]
         xlim(axZoom, [0 21])
         ylim(axZoom, [0 5])
         title(axZoom, 'Blood')
-        xlabel(axZoom, 'Days')
-        ylabel(axZoom, 'Free VEGF (pM)')
+        % xlabel(axZoom, 'Days')
+        % ylabel(axZoom, 'Free VEGF (pM)')
         box(axZoom, 'on')
     end
 
@@ -137,7 +135,7 @@ for abex = [0 1]
         legend(ax1a, 'Blood', 'Tumor', 'Normal tissue', 'Location', 'northeast');
     end
     
-    % reproduce figure S2A, S2B
+    % reproduce figure S1C, S1D
     ax2a = subplot(3,2,abex+3);
     hold on;
     plot(ax2a, T_day,Y2(:,n.Ab_b),'k--','linewidth',3)
@@ -148,7 +146,7 @@ for abex = [0 1]
     xlim([0,21])
     hold off;
 
-    % reproduce figure S2A, S2B
+    % reproduce figure S2C, S2D
     ax3a = subplot(3,2,abex+5);
     hold on;
     plot(ax3a,T_day,Y2(:,n.VEGFAb_b),'k--','linewidth',3)
@@ -159,6 +157,6 @@ for abex = [0 1]
     xlim([0,21])
     hold off;
 end
-sgtitle(f2, 'Task 2: Bevacizumab 1 mg/kg daily for 10 days')
+% sgtitle(f2, 'Task 2: Bevacizumab 1 mg/kg daily for 10 days')
 set(findobj(f2, 'Type', 'line'), 'LineWidth', 1.25);
-exportgraphics(f2, 'Task2_metronomic.pdf', 'ContentType', 'vector');
+exportgraphics(f2, 'Task2_metronomic.png', 'Resolution', 600);
