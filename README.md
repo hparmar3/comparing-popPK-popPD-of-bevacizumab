@@ -12,7 +12,7 @@
 The script first simulates a 10-day pre-treatment period to establish steady-state concentrations. A single 10 mg/kg dose of bevacizumab is then administered into the blood compartment, followed by a 21-day simulation with and without antibody extravasation. The script generates a six-panel figure reproducing Figures 1A, 1B, S1A, S1B, S2A and S2B from Stefanini et al. (2010), showing the concentrations of free VEGF, free bevacizumab and VEGF-bevacizumab complexes. The dashed, dotted and solid black lines represent the blood, tumor and rest-of-body compartments, respectively.
 
 <b> Saved outputs </b>
-- `Task1_single_dose.pdf` - saved multi-panel figure in vector format.
+- `Task1_single_dose.png` - saved figure in 600 DPI.
 
 ## Task 2
 <b>Main script:</b> `Group19_PKPDProject_Task2.m`
@@ -27,7 +27,7 @@ The script first simulates a 10-day pre-treatment period to establish steady-sta
 The script first simulates a 10-day pre-treatment period to establish steady-state concentrations. Bevacizumab is then administered at 1 mg/kg every 24 hours for 10 consecutive days, maintaining the same cumulative dose of 10 mg/kg as Task 1. All molecular concentrations are carried forward between successive injections. The simulation runs for 21 days from the first injection, with and without antibody extravasation. The script generates a six-panel figure reproducing Figures 1C, 1D, S1C, S1D, S2C and S2D from Stefanini et al. (2010), using the same molecular species and line conventions as Task 1.
 
 <b> Saved outputs </b>
-- `Task2_metronomic.pdf` - saved multi-panel figure in vector format.
+- `Task2_metronomic.png` - saved figure in 600 DPI.
 
 ## Task 3 - Population Pharmacokinetics (PopPK)
 <b>Main script:</b> `Group19_PKPDProject_Task3.m`
