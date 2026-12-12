@@ -82,14 +82,13 @@ columnTitles = {'A. No antibody extravasation', 'B. With antibody extravasation'
 for abex = [0 1]
     p.AbEx = abex; % set to 0 for figure A first; then set to 1 for figure B
     [T2,Y2] = ode45(@VEGFAbeqns,[sstime:1:(sstime+endtime)],y0ss,options,p,n);
-    Tout = [T1;T2]-sstime; % normalize to antibody addition at time zero
-    Yout = [Y1;Y2];
     
     %% VISUALIZATION
     
     % figure('visible',on); % only show figures if flag is 'on'
-    % convert minutes to days
-    T_day = (T2-sstime)/1440;
+    % include the final day before antibody administration
+    T_day = ([T1(end-1440:end); T2] - sstime)/1440; % convert minutes to days
+    Y2 = [Y1(end-1440:end,:); Y2]; % include the concentrations of the last day of pre-treatment at the beginning of Y2
     
     % reproduce figure 1A, 1B
     ax1a = subplot(3,2,1+abex);
@@ -100,25 +99,35 @@ for abex = [0 1]
     title(ax1a, columnTitles{abex + 1})
     ylabel('free [VEGF] (pM)')
     xlabel('time (days)')
-    xlim([0,21])
+    xlim([-1,21])
     hold off;
     
     if abex == 0
-        % Add a zoomed view of the blood curve inside Figure 1A
+        % add a zoomed view of the blood curve inside Figure 1A
         pos = ax1a.Position;   % [left bottom width height] of the top-left panel
         insetPos = [pos(1) + 0.45*pos(3), pos(2) + 0.26*pos(4), 0.48*pos(3), 0.34*pos(4)];
         axZoom = axes('Parent', f1, 'Units', 'normalized', 'Position', insetPos);
         plot(axZoom, T_day, Y2(:,n.VEGF_b), 'k--', 'LineWidth', 1.5)
-        xlim(axZoom, [0 21])
+        xlim(axZoom, [-1 21])
         ylim(axZoom, [0 5])
-        title(axZoom, 'Blood')
-        xlabel(axZoom, 'Days')
-        ylabel(axZoom, 'Free VEGF (pM)')
         box(axZoom, 'on')
     end
 
     if abex == 1
-        legend(ax1a, 'Blood', 'Tumor', 'Normal tissue', 'Location', 'northeast');
+        % add a zoomed view of the blood curve inside Figure 1B
+        pos = ax1a.Position;   % [left bottom width height] of the top-left panel
+        insetPos = [pos(1) + 0.45*pos(3), pos(2) + 0.26*pos(4), 0.48*pos(3), 0.34*pos(4)];
+        axZoom = axes('Parent', f1, 'Units', 'normalized', 'Position', insetPos);
+        plot(axZoom, T_day, Y2(:,n.VEGF_b), 'k--', 'LineWidth', 1.5);
+        hold on;
+        plot(axZoom, T_day, Y2(:,n.VEGF_t), 'k:', 'LineWidth', 1.5);
+        plot(axZoom, T_day, Y2(:,n.VEGF_r), 'k-', 'LineWidth', 1.5);
+        hold off;
+        xlim(axZoom, [-1 2])
+        ylim(axZoom, [0 220])
+        box(axZoom, 'on')
+        % % add an overall legend
+        % legend(ax1a, 'Blood', 'Tumor', 'Normal tissue', 'Location', 'northeast'); 
     end
     
     % reproduce figure S1A, S1B
@@ -129,8 +138,24 @@ for abex = [0 1]
     plot(ax2a, T_day,Y2(:,n.Ab_r),'k-','linewidth',3)
     ylabel('Free bevacizumab (pM)')
     xlabel('time (days)')
-    xlim([0,21])
+    xlim([-1,21])
     hold off;
+
+    if abex == 1
+        % add a zoomed view of the blood curve inside Figure S1B
+        pos = ax2a.Position;   % [left bottom width height] of the top-left panel
+        insetPos = [pos(1) + 0.45*pos(3), pos(2) + 0.26*pos(4), 0.48*pos(3), 0.34*pos(4)];
+        axZoom = axes('Parent', f1, 'Units', 'normalized', 'Position', insetPos);
+        plot(axZoom, T_day, Y2(:,n.Ab_b), 'k--', 'LineWidth', 1.5)
+        hold on;
+        plot(axZoom, T_day,Y2(:,n.Ab_t),'k:','linewidth',1.5)
+        plot(axZoom, T_day,Y2(:,n.Ab_r),'k-','linewidth',1.5)
+        hold off;
+        xlim(axZoom, [-1,2])
+        ylim(axZoom, [0,2.5e6])
+        box(axZoom, 'on')
+    end
+
 
     % reproduce figure S2A, S2B
     ax3a = subplot(3,2,abex+5);
@@ -140,8 +165,42 @@ for abex = [0 1]
     plot(ax3a,T_day,Y2(:,n.VEGFAb_r),'k-','linewidth',3)
     ylabel('VEGF–bevacizumab complex (pM)')
     xlabel('time (days)')
-    xlim([0,21])
+    xlim([-1,21])
     hold off;
+    if abex == 1
+        % add a zoomed view of the blood curve inside Figure S2B
+        pos = ax3a.Position;   % [left bottom width height] of the top-left panel
+        insetPos = [pos(1) + 0.45*pos(3), pos(2) + 0.26*pos(4), 0.48*pos(3), 0.34*pos(4)];
+        axZoom = axes('Parent', f1, 'Units', 'normalized', 'Position', insetPos);
+        plot(axZoom, T_day, Y2(:,n.VEGFAb_b), 'k--', 'LineWidth', 1.5)
+        hold on;
+        plot(axZoom, T_day,Y2(:,n.VEGFAb_t),'k:','linewidth',1.5)
+        plot(axZoom, T_day,Y2(:,n.VEGFAb_r),'k-','linewidth',1.5)
+        hold off;
+        xlim(axZoom, [-1,2])
+        ylim(axZoom, [0,1e4])
+        box(axZoom, 'on')
+    end
 end
-sgtitle(f1, 'Task 1: Single 10 mg/kg bevacizumab dose')
-exportgraphics(f1, 'Task1_single_dose.pdf', 'ContentType', 'vector');
+
+%% resize the figure to be taller and wider
+fig = gcf;
+fig.Units = 'pixels';
+fig.Position(4) = fig.Position(4) + 120;
+fig.Position(3) = fig.Position(3) + 200;
+
+% add overall legend
+Lgnd = legend(ax1a, 'Blood', 'Tumor', 'Normal tissue');
+% Lgnd.Orientation = 'horizontal';
+% Lgnd.Units = 'normalized';
+Lgnd.FontSize = 9;
+Lgnd.Box = 'off';
+
+drawnow;
+
+Lgnd.Position(1) = 0.70;
+Lgnd.Position(2) = 0.95;
+
+% sgtitle(f1, 'Task 1: Single 10 mg/kg bevacizumab dose')
+set(findobj(f1, 'Type', 'line'), 'LineWidth', 1.25);
+exportgraphics(f1, 'Task1_single_dose.png', 'Resolution', 600);
