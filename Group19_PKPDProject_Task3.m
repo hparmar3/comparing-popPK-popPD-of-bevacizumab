@@ -144,12 +144,11 @@ end
 % Save the complete dataset
 save('Q3_VirtualPatients.mat', 'Yall', 't_post', 't_days', 'kcl_A_values', 'Vr_values', 'N', 'mean_kcl_A', 'mean_Vr');
 
-% Load completed dataset
-load('Q3_VirtualPatients.mat');
-
 %% Plot concentrations
 % Row = molecules
 % Columns = blood, tumor, body
+% Load completed dataset
+load('Q3_VirtualPatients.mat');
 
 molecule_indices = [
     n.VEGF_b, n.VEGF_t, n.VEGF_r;
@@ -159,18 +158,18 @@ molecule_indices = [
     n.VEGFVEGFR2_b, n.VEGFVEGFR2_t, n.VEGFVEGFR2_r;
     ];
 
-molecule_names = {'Free VEGF' 'VEGFR2' 'Antibody' 'VEGF-antibody complex'};
+molecule_names = {'Free VEGF' 'VEGFR2' 'Antibody' 'VEGF-antibody complex', 'VEGF-VEGFR2 complex'};
 
 compartment_names = {'Blood' 'Tumor' 'Rest of body'};
 
 fig = figure('Name', 'Task 3 PopPK', 'Color', 'w');
 
-for m = 1:4
+for m = 1:5
     %figure;
 
     for c = 1:3
         %subplot(3, 1, c);
-        subplot(4, 3, (m-1) * 3 + c);
+        subplot(5, 3, (m-1) * 3 + c);
 
         % Concentrations
         patient_data = squeeze(Yall(:, molecule_indices(m, c), :));
