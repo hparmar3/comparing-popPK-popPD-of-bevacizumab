@@ -196,8 +196,7 @@ for m = 1:5
         xlabel('Time After Antibody Dose (days)')
         ylabel('Concentration (pM)');
         %legend('10th-90th percentile', 'Median');
-        %ylim([0, 1]);
-        %xlim([0, 21]);
+        xlim([0, 21]);
         grid on;
         box on;
 
